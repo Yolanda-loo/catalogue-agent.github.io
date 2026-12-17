@@ -1,5 +1,3 @@
-### `README.md`
-
 # Product Catalogue Assistant
 
 A customer-facing product search and Q&A assistant grounded in your product catalogue PDFs, published on GitHub Pages with a serverless AI relay for safe API key handling.
