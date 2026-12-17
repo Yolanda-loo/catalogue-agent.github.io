@@ -7,15 +7,6 @@ A customer-facing product search and Q&A assistant grounded in your product cata
 - **Live GitHub Pages Site:** `https://yolanda-loo.github.io/catalogue-agent.github.io/`
 - **Repository:** `https://github.com/Yolanda-loo/catalogue-agent.github.io`
 
-catalogue-agent.github.io/
-├── catalogues/           # Source product catalogue PDFs (e.g., 8-page and 5-page PDFs)
-├── extract_catalogues.py # Extracts page text and table rows into extracted_pages.json
-├── build_catalogue.py    # Converts extracted_pages.json into a draft catalogue.json
-├── catalogue.json        # Structured product list loaded by index.html (created locally)
-├── index.html            # GitHub Pages storefront search and Q&A interface
-├── worker.js             # Serverless relay (e.g., Cloudflare Worker) holding API secrets
-└── README.md             # Project setup and usage guide
-
 
 ## Step-by-Step Workflow
 
