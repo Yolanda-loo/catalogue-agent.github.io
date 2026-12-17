@@ -17,28 +17,30 @@ function corsHeaders(origin) {
   };
 }
 
+function jsonResponse(payload, status, origin) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      ...corsHeaders(origin),
+      "Content-Type": "application/json"
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const headers = corsHeaders(origin);
 
-    // Handle browser preflight requests
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers });
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
     if (request.method !== "POST") {
-      return new Response(JSON.stringify({ error: "Method not allowed" }), {
-        status: 405,
-        headers: { ...headers, "Content-Type": "application/json" }
-      });
+      return jsonResponse({ error: "Method not allowed" }, 405, origin);
     }
 
     if (!env.GEMINI_API_KEY) {
-      return new Response(JSON.stringify({ error: "Missing GEMINI_API_KEY secret" }), {
-        status: 500,
-        headers: { ...headers, "Content-Type": "application/json" }
-      });
+      return jsonResponse({ error: "Server missing GEMINI_API_KEY secret" }, 500, origin);
     }
 
     try {
@@ -47,23 +49,20 @@ export default {
       const products = Array.isArray(body.products) ? body.products.slice(0, 12) : [];
 
       if (!question) {
-        return new Response(JSON.stringify({ error: "Question is required" }), {
-          status: 400,
-          headers: { ...headers, "Content-Type": "application/json" }
-        });
+        return jsonResponse({ error: "Question is required" }, 400, origin);
       }
 
       const systemInstruction = [
         "You are a helpful product catalogue assistant.",
         "Answer customer questions ONLY using the provided catalogue products.",
-        "Never invent prices, stock status, dimensions, or product features not in the data.",
-        "If an answer is not in the provided products, say clearly that the detail is not listed in the catalogue."
+        "Never invent prices, stock status, dimensions, or features not present in the data.",
+        "If an answer is not in the provided products, state clearly that the detail is not listed in the catalogue."
       ].join(" ");
 
       const prompt = [
         `Customer question: ${question}`,
         "",
-        "Matching catalogue products (JSON):",
+        "Provided catalogue products (JSON):",
         JSON.stringify(products, null, 2)
       ].join("\n");
 
@@ -92,12 +91,10 @@ export default {
       const data = await apiResponse.json();
 
       if (!apiResponse.ok) {
-        return new Response(
-          JSON.stringify({ error: data.error?.message || "Upstream AI request failed" }),
-          {
-            status: 502,
-            headers: { ...headers, "Content-Type": "application/json" }
-          }
+        return jsonResponse(
+          { error: data.error?.message || "Upstream AI request failed" },
+          502,
+          origin
         );
       }
 
@@ -107,18 +104,9 @@ export default {
           .join("")
           .trim() || "No answer could be generated from the catalogue.";
 
-      return new Response(JSON.stringify({ reply }), {
-        status: 200,
-        headers: { ...headers, "Content-Type": "application/json" }
-      });
+      return jsonResponse({ reply }, 200, origin);
     } catch (err) {
-      return new Response(
-        JSON.stringify({ error: "Invalid request or server error" }),
-        {
-          status: 500,
-          headers: { ...headers, "Content-Type": "application/json" }
-        }
-      );
+      return jsonResponse({ error: "Invalid request payload or server error" }, 500, origin);
     }
   }
 };
