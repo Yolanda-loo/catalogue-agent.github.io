@@ -28,11 +28,13 @@ def extract_all_pdfs(catalogues_dir: Path) -> dict:
                 raw_text = page.extract_text() or ""
                 tables = page.extract_tables() or []
 
-                # Format extracted tables cleanly as pipe-separated rows
                 formatted_tables = []
                 for table in tables:
                     clean_rows = [
-                        " | ".join(cell.strip().replace("\n", " ") if cell else "" for cell in row)
+                        " | ".join(
+                            cell.strip().replace("\n", " ") if cell else ""
+                            for cell in row
+                        )
                         for row in table
                         if any(cell and cell.strip() for cell in row)
                     ]
@@ -57,5 +59,10 @@ def extract_all_pdfs(catalogues_dir: Path) -> dict:
 
 if __name__ == "__main__":
     data = extract_all_pdfs(CATALOGUES_DIR)
-    OUTPUT_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Done! Extracted {data['total_pages']} pages across {data['total_pdfs']} PDFs into {OUTPUT_FILE}.")
+    OUTPUT_FILE.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    print(
+        f"Extracted {data['total_pages']} pages across {data['total_pdfs']} PDFs into {OUTPUT_FILE}."
+    )
